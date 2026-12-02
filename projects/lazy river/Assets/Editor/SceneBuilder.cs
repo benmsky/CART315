@@ -36,6 +36,7 @@ public static class SceneBuilder
         guyScript.river = river;
         guyScript.sprite = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/guy_placeholder.png");
         guyScript.tubeSprite = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/tube_placeholder.png");
+        guy.AddComponent<Splasher>();
 
         Camera.main.fieldOfView = 50f;
         Camera.main.gameObject.AddComponent<OverheadCamera>().target = guy.transform;
