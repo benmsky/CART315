@@ -17,12 +17,15 @@ public class FloatGuy : MonoBehaviour
     public float spriteSize = 2.8f;
     public Texture2D tubeSprite;
     public float tubeSize = 2.9f;
+    public Texture2D armSprite;      // his empty arm, shoulder in the middle of the image
 
     public Vector3 aimDirection = Vector3.forward; // splash uses this later
 
     private Rigidbody body;
     private Transform model;
     private Transform spriteQuad;
+    private Transform arm;
+    private float armTimer = 1f; // time since the last splash
     private Vector3 strokePush;
     private float strokeTimer;   // counts down while the stroke is happening
     private float cooldownTimer;
@@ -112,6 +115,17 @@ public class FloatGuy : MonoBehaviour
         float t = 1f - Mathf.Clamp01(strokeTimer / strokeLength);
         float lunge = Mathf.Sin(Mathf.PI * t);
         spriteQuad.localScale = new Vector3(1f - 0.08f * lunge, 1f + 0.15f * lunge, 1f) * spriteSize;
+
+        // empty arm shoves forward really quick when he splashes, then swings back
+        armTimer += Time.deltaTime;
+        float swing = armTimer < 0.08f ? armTimer / 0.08f : 1f - Mathf.Clamp01((armTimer - 0.08f) / 0.25f);
+        arm.localRotation = Quaternion.Euler(0f, 100f * swing, 0f);
+    }
+
+    // splasher calls this
+    public void SwingArm()
+    {
+        armTimer = 0f;
     }
 
     // tube picture on the water, him lying on top of it. top of the image = the way he faces
@@ -120,11 +134,17 @@ public class FloatGuy : MonoBehaviour
         model = new GameObject("Model").transform;
         model.SetParent(transform, false);
 
-        FlatPicture(tubeSprite, 0.2f, tubeSize);
-        spriteQuad = FlatPicture(sprite, 0.45f, spriteSize);
+        FlatPicture(tubeSprite, model, 0.2f, tubeSize);
+        spriteQuad = FlatPicture(sprite, model, 0.45f, spriteSize);
+
+        // arm turns around the shoulder, which is this far from the middle of his picture
+        arm = new GameObject("Arm").transform;
+        arm.SetParent(model, false);
+        arm.localPosition = new Vector3(-0.19f * spriteSize, 0f, -0.125f * spriteSize);
+        FlatPicture(armSprite, arm, 0.47f, spriteSize);
     }
 
-    Transform FlatPicture(Texture2D picture, float height, float size)
+    Transform FlatPicture(Texture2D picture, Transform parent, float height, float size)
     {
         // cutout so the empty parts of the png don't show, still gets a shadow
         Material material = new Material(Shader.Find("Standard"));
@@ -136,7 +156,7 @@ public class FloatGuy : MonoBehaviour
         material.EnableKeyword("_ALPHATEST_ON");
         material.renderQueue = 2450;
 
-        Transform quad = Part(PrimitiveType.Quad, model, new Vector3(0f, height, 0f), Vector3.one * size, material).transform;
+        Transform quad = Part(PrimitiveType.Quad, parent, new Vector3(0f, height, 0f), Vector3.one * size, material).transform;
         quad.localRotation = Quaternion.Euler(90f, 0f, 0f); // lie it flat facing up
         return quad;
     }

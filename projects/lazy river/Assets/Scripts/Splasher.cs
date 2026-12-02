@@ -29,6 +29,7 @@ public class Splasher : MonoBehaviour
         if (Keyboard.current.spaceKey.wasPressedThisFrame && timer <= 0f)
         {
             timer = cooldown;
+            guy.SwingArm();
             Splash();
         }
     }
