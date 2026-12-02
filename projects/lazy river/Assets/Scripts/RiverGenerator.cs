@@ -293,6 +293,23 @@ public class RiverGenerator : MonoBehaviour
         return block;
     }
 
+    // which way the water is pushing at this spot
+    public Vector3 FlowAt(Vector3 spot)
+    {
+        int closest = 0;
+        float closestDistance = Mathf.Infinity;
+        for (int i = 0; i < points.Count; i++)
+        {
+            float distance = Vector3.Distance(new Vector3(points[i].x, spot.y, points[i].z), spot);
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closest = i;
+            }
+        }
+        return directions[closest];
+    }
+
     public float DistanceToRiver(Vector3 spot)
     {
         float closest = Mathf.Infinity;

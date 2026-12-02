@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &218342994
+--- !u!1 &711071720
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,45 +127,95 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 218342996}
-  - component: {fileID: 218342995}
+  - component: {fileID: 711071724}
+  - component: {fileID: 711071723}
+  - component: {fileID: 711071722}
+  - component: {fileID: 711071721}
   m_Layer: 0
-  m_Name: River
+  m_Name: Guy
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &218342995
+--- !u!114 &711071721
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 218342994}
+  m_GameObject: {fileID: 711071720}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 182aa4c427179e848aaaf0ef3e0e0d80, type: 3}
+  m_Script: {fileID: 11500000, guid: ccceb2faa495a0d478b520ef79a32946, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RiverGenerator
-  seed: 0
-  randomSeed: 1
-  segments: 90
-  segmentLength: 3
-  halfWidth: 4
-  maxBend: 60
-  bendScale: 0.06
-  wallThickness: 0.6
-  deckWidth: 4
-  flowSpeed: 2
-  points: []
---- !u!4 &218342996
+  m_EditorClassIdentifier: Assembly-CSharp::FloatGuy
+  river: {fileID: 1361908448}
+  driftSpeed: 2
+  strokePower: 12
+  strokeLength: 0.4
+  cooldown: 0
+  upstreamStroke: 0.6
+  sprite: {fileID: 2800000, guid: e5cd9605bae9d844f96e71e38419ecaa, type: 3}
+  spriteSize: 2.8
+  tubeSprite: {fileID: 2800000, guid: cc0a6e7216ea5b4438da3f5ccfee942b, type: 3}
+  tubeSize: 2.9
+  aimDirection: {x: 0, y: 0, z: 1}
+--- !u!135 &711071722
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 711071720}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 1.2
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!54 &711071723
+Rigidbody:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 711071720}
+  serializedVersion: 5
+  m_Mass: 1
+  m_LinearDamping: 0
+  m_AngularDamping: 0.05
+  m_CenterOfMass: {x: 0, y: 0, z: 0}
+  m_InertiaTensor: {x: 1, y: 1, z: 1}
+  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ImplicitCom: 1
+  m_ImplicitTensor: 1
+  m_UseGravity: 0
+  m_IsKinematic: 0
+  m_Interpolate: 1
+  m_Constraints: 116
+  m_CollisionDetection: 0
+--- !u!4 &711071724
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 218342994}
+  m_GameObject: {fileID: 711071720}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -174,7 +224,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1172967520
+--- !u!1 &856740803
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -182,10 +232,10 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1172967524}
-  - component: {fileID: 1172967523}
-  - component: {fileID: 1172967522}
-  - component: {fileID: 1172967521}
+  - component: {fileID: 856740807}
+  - component: {fileID: 856740806}
+  - component: {fileID: 856740805}
+  - component: {fileID: 856740804}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -193,38 +243,35 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1172967521
+--- !u!114 &856740804
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1172967520}
+  m_GameObject: {fileID: 856740803}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c5b85de0461488e4bb6d568445197040, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::OverheadCamera
-  target: {fileID: 0}
-  river: {fileID: 218342995}
-  offset: {x: 0, y: 20, z: -11}
-  smooth: 0.35
-  previewSpeed: 4
---- !u!81 &1172967522
+  target: {fileID: 711071724}
+  offset: {x: 0, y: 15, z: -8}
+--- !u!81 &856740805
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1172967520}
+  m_GameObject: {fileID: 856740803}
   m_Enabled: 1
---- !u!20 &1172967523
+--- !u!20 &856740806
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1172967520}
+  m_GameObject: {fileID: 856740803}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 1
@@ -269,22 +316,22 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &1172967524
+--- !u!4 &856740807
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1172967520}
+  m_GameObject: {fileID: 856740803}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 20, z: -11}
+  m_LocalPosition: {x: 0, y: 1, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1724734957
+--- !u!1 &970497820
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -292,8 +339,8 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1724734959}
-  - component: {fileID: 1724734958}
+  - component: {fileID: 970497822}
+  - component: {fileID: 970497821}
   m_Layer: 0
   m_Name: Directional Light
   m_TagString: Untagged
@@ -301,13 +348,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!108 &1724734958
+--- !u!108 &970497821
 Light:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1724734957}
+  m_GameObject: {fileID: 970497820}
   m_Enabled: 1
   serializedVersion: 12
   m_Type: 1
@@ -366,13 +413,13 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
---- !u!4 &1724734959
+--- !u!4 &970497822
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1724734957}
+  m_GameObject: {fileID: 970497820}
   serializedVersion: 2
   m_LocalRotation: {x: 0.418082, y: -0.27027258, z: 0.13182074, w: 0.85719514}
   m_LocalPosition: {x: 0, y: 3, z: 0}
@@ -381,10 +428,67 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!1 &1361908447
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1361908449}
+  - component: {fileID: 1361908448}
+  m_Layer: 0
+  m_Name: River
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1361908448
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1361908447}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 182aa4c427179e848aaaf0ef3e0e0d80, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RiverGenerator
+  seed: 0
+  randomSeed: 1
+  segments: 90
+  segmentLength: 3
+  halfWidth: 4
+  maxBend: 60
+  wallThickness: 0.6
+  deckWidth: 4
+  flowSpeed: 2
+  points: []
+  directions: []
+  totalLength: 0
+--- !u!4 &1361908449
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1361908447}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 1172967524}
-  - {fileID: 1724734959}
-  - {fileID: 218342996}
+  - {fileID: 856740807}
+  - {fileID: 970497822}
+  - {fileID: 1361908449}
+  - {fileID: 711071724}
