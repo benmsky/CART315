@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// the guy in the tube. WASD = one swim stroke that way, mouse = where he's looking
+// the guy in the tube. WASD = one swim stroke that way (screen directions), mouse = where he's looking
 // the river carries him the rest of the time
 // needs a rigidbody + sphere collider on the same object (scene builder adds them)
 public class FloatGuy : MonoBehaviour
@@ -49,7 +49,7 @@ public class FloatGuy : MonoBehaviour
 
     void GoToStart()
     {
-        body.position = river.points[0] + river.directions[0] * 4f;
+        body.position = river.startSpot;
         transform.position = body.position;
         body.linearVelocity = Vector3.zero;
         strokeTimer = 0f;
@@ -72,6 +72,11 @@ public class FloatGuy : MonoBehaviour
         if (keys.sKey.isPressed) direction.z -= 1f;
         if (keys.dKey.isPressed) direction.x += 1f;
         if (keys.aKey.isPressed) direction.x -= 1f;
+
+        // camera turns with the river, so W = up the screen, not up the world
+        Vector3 cameraForward = Camera.main.transform.forward;
+        cameraForward.y = 0f;
+        direction = Quaternion.LookRotation(cameraForward) * direction;
 
         strokeTimer -= Time.deltaTime;
         cooldownTimer -= Time.deltaTime;

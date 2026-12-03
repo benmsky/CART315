@@ -27,7 +27,7 @@ public static class SceneBuilder
 
         // the guy. floats at water level, never tips over
         GameObject guy = new GameObject("Guy");
-        guy.transform.position = new Vector3(0f, 0f, 4f); // where the river puts him anyway
+        guy.transform.position = new Vector3(0f, 0f, -river.roomLength / 2f); // middle of the first room, where the river puts him anyway
         Rigidbody body = guy.AddComponent<Rigidbody>();
         body.useGravity = false;
         body.constraints = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezeRotation;
@@ -55,7 +55,8 @@ public static class SceneBuilder
         Camera.main.fieldOfView = 50f;
         OverheadCamera cam = Camera.main.gameObject.AddComponent<OverheadCamera>();
         cam.target = guy.transform;
-        cam.transform.position = guy.transform.position + cam.offset; // already looking at the start before play
+        cam.river = river;
+        cam.transform.position = guy.transform.position + cam.offset * cam.roomZoom; // already looking at the first room before play
         cam.transform.rotation = Quaternion.LookRotation(-cam.offset);
 
         EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), "Assets/Scenes/LazyRiver.unity");
