@@ -32,6 +32,20 @@ public class RiverGenerator : MonoBehaviour
 
     void Start()
     {
+        MakeMaterials();
+        Generate();
+    }
+
+    // editor only, so the game tab isn't empty before you hit play. never gets saved
+    public void Preview()
+    {
+        MakeMaterials();
+        Generate();
+        foreach (Transform piece in built.GetComponentsInChildren<Transform>()) piece.gameObject.hideFlags = HideFlags.HideAndDontSave;
+    }
+
+    void MakeMaterials()
+    {
         water = NewMaterial(new Color(0.2f, 0.75f, 0.85f, 0.6f));
         water.mainTexture = RippleTexture();
         MakeSeeThrough(water);
@@ -44,8 +58,6 @@ public class RiverGenerator : MonoBehaviour
         leaf = NewMaterial(new Color(0.2f, 0.55f, 0.25f));
         rope = NewMaterial(new Color(0.85f, 0.15f, 0.15f));
         brass = NewMaterial(new Color(0.8f, 0.7f, 0.2f));
-
-        Generate();
     }
 
     void Update()
@@ -96,6 +108,15 @@ public class RiverGenerator : MonoBehaviour
         MakeDecor();
 
         if (onGenerated != null) onGenerated();
+    }
+
+    // back to the waiting line, same river as before
+    public void Restart()
+    {
+        bool wasRandom = randomSeed;
+        randomSeed = false;
+        Generate();
+        randomSeed = wasRandom;
     }
 
     void MakePath()

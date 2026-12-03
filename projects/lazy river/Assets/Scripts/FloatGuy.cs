@@ -122,6 +122,13 @@ public class FloatGuy : MonoBehaviour
         arm.localRotation = Quaternion.Euler(0f, 100f * swing, 0f);
     }
 
+    // getting bumped. works like a stroke he didn't ask for
+    public void Knock(Vector3 push)
+    {
+        strokePush = push;
+        strokeTimer = strokeLength;
+    }
+
     // splasher calls this
     public void SwingArm()
     {
@@ -164,11 +171,11 @@ public class FloatGuy : MonoBehaviour
     GameObject Part(PrimitiveType type, Transform parent, Vector3 spot, Vector3 size, Material material)
     {
         GameObject part = GameObject.CreatePrimitive(type);
+        DestroyImmediate(part.GetComponent<Collider>()); // only the big sphere collider should count
         part.transform.SetParent(parent, false);
         part.transform.localPosition = spot;
         part.transform.localScale = size;
         part.GetComponent<Renderer>().material = material;
-        Destroy(part.GetComponent<Collider>()); // only the big sphere collider should count
         return part;
     }
 }

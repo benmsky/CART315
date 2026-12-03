@@ -27,6 +27,7 @@ public static class SceneBuilder
 
         // the guy. floats at water level, never tips over
         GameObject guy = new GameObject("Guy");
+        guy.transform.position = new Vector3(0f, 0f, 4f); // where the river puts him anyway
         Rigidbody body = guy.AddComponent<Rigidbody>();
         body.useGravity = false;
         body.constraints = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezeRotation;
@@ -38,10 +39,26 @@ public static class SceneBuilder
         guyScript.tubeSprite = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/tube_placeholder.png");
         guyScript.armSprite = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/arm_placeholder.png");
         guy.AddComponent<Splasher>();
+        guy.AddComponent<GuyHealth>().river = river;
+
+        // people in his way: kid on a noodle, mom on a raft, teen in a donut
+        FloaterSpawner spawner = river.gameObject.AddComponent<FloaterSpawner>();
+        spawner.guy = guy.transform;
+        spawner.sprites = new Texture2D[]
+        {
+            AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/floater_kid.png"),
+            AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/floater_mom.png"),
+            AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/floater_teen.png"),
+        };
+        spawner.sizes = new float[] { 2.4f, 3f, 2.8f };
 
         Camera.main.fieldOfView = 50f;
-        Camera.main.gameObject.AddComponent<OverheadCamera>().target = guy.transform;
+        OverheadCamera cam = Camera.main.gameObject.AddComponent<OverheadCamera>();
+        cam.target = guy.transform;
+        cam.transform.position = guy.transform.position + cam.offset; // already looking at the start before play
+        cam.transform.rotation = Quaternion.LookRotation(-cam.offset);
 
         EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), "Assets/Scenes/LazyRiver.unity");
+        RiverPreview.Show(); // the new scene wipes the old preview's materials, so make a fresh one
     }
 }
