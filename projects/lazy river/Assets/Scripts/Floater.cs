@@ -7,7 +7,7 @@ public class Floater : MonoBehaviour
 {
     public RiverGenerator river;
     public Transform guy;
-    public float speed = 1.4f;      // a bit slower than him so he catches up
+    public float speed = 0.4f;      // way slower than him, they barely move so they don't all bunch up at the end
     public float spinSpeed = 20f;
 
     private Rigidbody body;
@@ -46,6 +46,13 @@ public class Floater : MonoBehaviour
     void FixedUpdate()
     {
         if (flying != Vector3.zero) return;
+
+        // made it to the end room = they got out, gone
+        if (river.InRoom(transform.position, out Vector3 middle))
+        {
+            Destroy(gameObject);
+            return;
+        }
         body.linearVelocity = river.FlowAt(transform.position) * speed;
     }
 

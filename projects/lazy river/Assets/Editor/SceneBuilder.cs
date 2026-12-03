@@ -52,6 +52,12 @@ public static class SceneBuilder
         };
         spawner.sizes = new float[] { 2.4f, 3f, 2.8f };
 
+        // nice lifeguard at the start, tells you the rules
+        Lifeguard lifeguard = new GameObject("Lifeguard").AddComponent<Lifeguard>();
+        lifeguard.river = river;
+        lifeguard.guy = guy.transform;
+        lifeguard.sprite = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/lifeguard_nice.png");
+
         Camera.main.fieldOfView = 50f;
         OverheadCamera cam = Camera.main.gameObject.AddComponent<OverheadCamera>();
         cam.target = guy.transform;
