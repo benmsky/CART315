@@ -25,8 +25,9 @@ public class FloaterSpawner : MonoBehaviour
         foreach (GameObject old in floaters) Destroy(old);
         floaters.Clear();
 
-        // leave the start empty so he has a sec, and the end clear for the shore
-        for (float along = 20f; along < river.totalLength - 10f; along += gap * Random.Range(0.6f, 1.4f))
+        // leave the start empty so he has a sec (and nobody pops in where you can see on a new lap), and the end clear
+        float firstOne = river.keepSegments * river.segmentLength + 4f;
+        for (float along = firstOne; along < river.totalLength - 10f; along += gap * Random.Range(0.6f, 1.4f))
         {
             int type = Random.Range(0, sprites.Length);
             float roomLeft = river.halfWidth - sizes[type] * 0.4f;

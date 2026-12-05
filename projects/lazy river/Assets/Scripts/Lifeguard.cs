@@ -18,29 +18,12 @@ public class Lifeguard : MonoBehaviour
     };
 
     private float talkTimer;
-    private GUIStyle bubble;
 
     void Awake()
     {
         river.onGenerated += Stand;
 
-        // same flat picture setup as the guy
-        Material material = new Material(Shader.Find("Standard"));
-        material.mainTexture = sprite;
-        material.SetFloat("_Glossiness", 0f);
-        material.SetFloat("_Mode", 1f);
-        material.SetFloat("_Cutoff", 0.5f);
-        material.SetOverrideTag("RenderType", "TransparentCutout");
-        material.EnableKeyword("_ALPHATEST_ON");
-        material.renderQueue = 2450;
-
-        GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        DestroyImmediate(quad.GetComponent<Collider>());
-        quad.GetComponent<Renderer>().material = material;
-        quad.transform.SetParent(transform, false);
-        quad.transform.localPosition = Vector3.up * 0.3f; // just above the water
-        quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-        quad.transform.localScale = Vector3.one * size;
+        FlatPicture.Make(sprite, transform, 0.3f, size);
 
         // solid, you bump off him like a wall. doesn't hurt though
         gameObject.AddComponent<SphereCollider>().radius = size * 0.3f;
@@ -49,6 +32,9 @@ public class Lifeguard : MonoBehaviour
     // in the water on the right side of the first room, close to where the river starts
     void Stand()
     {
+        // only there at the waiting line. on a new lap he'd just pop in next to you, so he sits it out
+        gameObject.SetActive(!river.keepGuy);
+
         Vector3 forward = river.directions[0];
         Vector3 right = new Vector3(forward.z, 0f, -forward.x);
         transform.position = river.points[0] - forward * 6f + right * (river.roomWidth / 2f - size * 0.6f);
@@ -72,25 +58,7 @@ public class Lifeguard : MonoBehaviour
     void OnGUI()
     {
         if (!InFirstRoom()) return;
-
-        if (bubble == null)
-        {
-            Texture2D white = new Texture2D(1, 1);
-            white.SetPixel(0, 0, Color.white);
-            white.Apply();
-            bubble = new GUIStyle(GUI.skin.box);
-            bubble.normal.background = white;
-            bubble.normal.textColor = Color.black;
-            bubble.fontSize = 22;
-            bubble.wordWrap = true;
-            bubble.alignment = TextAnchor.MiddleCenter;
-            bubble.padding = new RectOffset(14, 14, 10, 10);
-        }
-
         int line = Mathf.Min((int)(talkTimer / lineTime), lines.Length - 1);
-        Vector3 head = Camera.main.WorldToScreenPoint(transform.position + transform.forward * size / 2f);
-        float width = 300f;
-        float height = bubble.CalcHeight(new GUIContent(lines[line]), width);
-        GUI.Box(new Rect(head.x - width / 2f, Screen.height - head.y - height - 10f, width, height), lines[line], bubble);
+        SpeechBubble.Draw(transform.position + transform.forward * size / 2f, lines[line]);
     }
 }

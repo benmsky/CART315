@@ -58,6 +58,13 @@ public static class SceneBuilder
         lifeguard.guy = guy.transform;
         lifeguard.sprite = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/lifeguard_nice.png");
 
+        // evil lifeguard, the boss in the end room
+        EvilLifeguard boss = new GameObject("Evil Lifeguard").AddComponent<EvilLifeguard>();
+        boss.river = river;
+        boss.guy = guy.transform;
+        boss.sprite = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/lifeguard_evil.png");
+        boss.tubeSprite = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Sprites/rescue_tube.png");
+
         Camera.main.fieldOfView = 50f;
         OverheadCamera cam = Camera.main.gameObject.AddComponent<OverheadCamera>();
         cam.target = guy.transform;
@@ -67,5 +74,32 @@ public static class SceneBuilder
 
         EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene(), "Assets/Scenes/LazyRiver.unity");
         RiverPreview.Show(); // the new scene wipes the old preview's materials, so make a fresh one
+    }
+
+    // testing, drops him at the start of the end room so i don't have to float the whole river
+    [MenuItem("Lazy River/Skip To Boss")]
+    public static void SkipToBoss()
+    {
+        if (!Application.isPlaying) return;
+        RiverGenerator river = Object.FindFirstObjectByType<RiverGenerator>();
+        Rigidbody guy = Object.FindFirstObjectByType<FloatGuy>().GetComponent<Rigidbody>();
+        Vector3 inward = river.directions[river.directions.Count - 1];
+        guy.position = river.endSpot - inward * (river.roomLength / 2f - 3f);
+    }
+
+    // testing, wins the boss fight right away to see the next lap start
+    // only if he's actually in the boss room, same as the real fight (check the hearts, dying sends him back to the start)
+    [MenuItem("Lazy River/Beat Boss")]
+    public static void BeatBoss()
+    {
+        if (!Application.isPlaying) return;
+        RiverGenerator river = Object.FindFirstObjectByType<RiverGenerator>();
+        Vector3 guy = Object.FindFirstObjectByType<FloatGuy>().transform.position;
+        if (!river.InRoom(guy, out Vector3 middle) || middle != river.endSpot)
+        {
+            Debug.Log("not in the boss room");
+            return;
+        }
+        Object.FindFirstObjectByType<EvilLifeguard>().SendMessage("Beaten");
     }
 }

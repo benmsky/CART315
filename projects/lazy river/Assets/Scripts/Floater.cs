@@ -23,24 +23,8 @@ public class Floater : MonoBehaviour
         body.constraints = RigidbodyConstraints.FreezePositionY | RigidbodyConstraints.FreezeRotation;
         gameObject.AddComponent<SphereCollider>().radius = size * 0.4f;
 
-        // same flat picture setup as the guy
-        Material material = new Material(Shader.Find("Standard"));
-        material.mainTexture = sprite;
-        material.SetFloat("_Glossiness", 0f);
-        material.SetFloat("_Mode", 1f);
-        material.SetFloat("_Cutoff", 0.5f);
-        material.SetOverrideTag("RenderType", "TransparentCutout");
-        material.EnableKeyword("_ALPHATEST_ON");
-        material.renderQueue = 2450;
-
-        GameObject quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
-        DestroyImmediate(quad.GetComponent<Collider>()); // right now, before it's under the rigidbody, or unity complains
-        quad.GetComponent<Renderer>().material = material;
-        picture = quad.transform;
-        picture.SetParent(transform, false);
-        picture.localPosition = Vector3.up * 0.3f;
-        picture.localRotation = Quaternion.Euler(90f, Random.Range(0f, 360f), 0f);
-        picture.localScale = Vector3.one * size;
+        picture = FlatPicture.Make(sprite, transform, 0.3f, size);
+        picture.localRotation = Quaternion.Euler(90f, Random.Range(0f, 360f), 0f); // start facing a random way
     }
 
     void FixedUpdate()

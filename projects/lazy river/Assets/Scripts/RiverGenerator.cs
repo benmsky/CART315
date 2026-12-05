@@ -2,8 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// new lazy river every time you hit play
-// always goes forward (+z) and wiggles left/right with perlin noise so it never crosses itself
+// new lazy river every time you hit play, and every time you beat the boss
+// always heads the same general way and wiggles left/right with perlin noise so it never crosses itself
+// first river heads +z, every lap after that heads back out of the last boss room
 public class RiverGenerator : MonoBehaviour
 {
     public int seed = 0;
@@ -17,6 +18,7 @@ public class RiverGenerator : MonoBehaviour
     public float flowSpeed = 2f;
     public float roomWidth = 30f;    // the shallow rooms at both ends
     public float roomLength = 24f;
+    public int keepSegments = 12;    // how much of the old river the next lap goes back over, about what you can see from the room
 
     public List<Vector3> points = new List<Vector3>();
     public List<Vector3> directions = new List<Vector3>();
@@ -25,7 +27,12 @@ public class RiverGenerator : MonoBehaviour
     public Vector3 endSpot;           // middle of the last room
     public System.Action onGenerated; // camera listens to this
 
+    public bool keepGuy;              // true while making the next lap, so he doesn't get sent back to the start
+
     private Transform built;
+    private Vector3 startPoint = Vector3.zero;       // where the river leaves the first room
+    private Vector3 startHeading = Vector3.forward;  // which way it leaves
+    private List<Vector3> oldRiver = new List<Vector3>(); // last lap's river backwards, empty on the first one
     private Material water, roomWater, roomFloor, stripe, floor, wall, deck, grass, sand, trunk, leaf, rope, brass;
 
     // heights
@@ -122,11 +129,24 @@ public class RiverGenerator : MonoBehaviour
         startSpot = points[0] - directions[0] * roomLength / 2f;
         endSpot = points[points.Count - 1] + directions[directions.Count - 1] * roomLength / 2f;
 
-        MakeWaitingLine();
+        if (!keepGuy) MakeWaitingLine(); // no line popping up behind him on a new lap
         MakeEnds();
         MakeDecor();
 
         if (onGenerated != null) onGenerated();
+    }
+
+    // beat the boss = new river going back out the way he came in
+    // the boss room turns into the first room of the new one, and he stays right where he is
+    public void NextLap()
+    {
+        oldRiver = new List<Vector3>(points);
+        oldRiver.Reverse();
+        startPoint = oldRiver[0];
+        startHeading = -directions[directions.Count - 1];
+        keepGuy = true;
+        Generate();
+        keepGuy = false;
     }
 
     // back to the waiting line, same river as before
@@ -143,14 +163,24 @@ public class RiverGenerator : MonoBehaviour
         points.Clear();
         directions.Clear();
         float noiseStart = Random.Range(0f, 1000f);
-        Vector3 spot = Vector3.zero;
+        Vector3 spot = startPoint;
+        int follow = Mathf.Min(keepSegments, oldRiver.Count - 2); // -2 = no old river, first lap
+        float followAngle = 0f;
 
         for (int i = 0; i <= segments; i++)
         {
+            // new lap: first stretch goes right back over the old river so nothing you can see from the room changes
+            if (i <= follow)
+            {
+                spot = oldRiver[i];
+                followAngle = Vector3.SignedAngle(startHeading, oldRiver[i + 1] - oldRiver[i], Vector3.up);
+            }
             points.Add(spot);
+
             float wiggle = Mathf.Clamp((Mathf.PerlinNoise(noiseStart, i * 0.06f) * 2f - 1f) * 1.6f, -1f, 1f);
             float angle = wiggle * maxBend * Mathf.Clamp01(i / 6f); // straight-ish at the start
-            spot += Quaternion.Euler(0f, angle, 0f) * Vector3.forward * segmentLength;
+            if (follow >= 0) angle = Mathf.Lerp(followAngle, angle, Mathf.Clamp01((i - follow) / 6f)); // ease off the old river into the new one
+            spot += Quaternion.Euler(0f, angle, 0f) * startHeading * segmentLength;
         }
 
         for (int i = 0; i < points.Count; i++)
@@ -292,6 +322,7 @@ public class RiverGenerator : MonoBehaviour
         label.characterSize = 0.25f;
         label.anchor = TextAnchor.MiddleCenter;
         label.color = new Color(0.1f, 0.25f, 0.6f);
+        label.gameObject.AddComponent<FaceCamera>();
     }
 
     // a box in the room's own directions. x = sideways, z = how far in from the river
@@ -339,7 +370,8 @@ public class RiverGenerator : MonoBehaviour
         float deckEdge = halfWidth + wallThickness * 2f + deckWidth;
         Color[] umbrellaColours = { new Color(0.95f, 0.35f, 0.3f), new Color(1f, 0.75f, 0.2f), new Color(0.3f, 0.5f, 0.9f) };
 
-        for (int i = 3; i < points.Count - 3; i++)
+        // nothing near the rooms, so a new lap doesn't move palms around where you can see
+        for (int i = keepSegments; i < points.Count - keepSegments; i++)
         {
             float side = Random.value < 0.5f ? -1f : 1f;
 

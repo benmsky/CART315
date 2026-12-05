@@ -33,6 +33,7 @@ public class FloatGuy : MonoBehaviour
     void Awake()
     {
         body = GetComponent<Rigidbody>();
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic; // big knockbacks were skipping him through thin walls
         river.onGenerated += GoToStart;
 
         // slide along the walls instead of sticking to them
@@ -49,6 +50,7 @@ public class FloatGuy : MonoBehaviour
 
     void GoToStart()
     {
+        if (river.keepGuy) return; // new lap, he's already in the right room
         body.position = river.startSpot;
         transform.position = body.position;
         body.linearVelocity = Vector3.zero;
@@ -146,41 +148,13 @@ public class FloatGuy : MonoBehaviour
         model = new GameObject("Model").transform;
         model.SetParent(transform, false);
 
-        FlatPicture(tubeSprite, model, 0.2f, tubeSize);
-        spriteQuad = FlatPicture(sprite, model, 0.45f, spriteSize);
+        FlatPicture.Make(tubeSprite, model, 0.2f, tubeSize);
+        spriteQuad = FlatPicture.Make(sprite, model, 0.45f, spriteSize);
 
         // arm turns around the shoulder, which is this far from the middle of his picture
         arm = new GameObject("Arm").transform;
         arm.SetParent(model, false);
         arm.localPosition = new Vector3(-0.19f * spriteSize, 0f, -0.125f * spriteSize);
-        FlatPicture(armSprite, arm, 0.47f, spriteSize);
-    }
-
-    Transform FlatPicture(Texture2D picture, Transform parent, float height, float size)
-    {
-        // cutout so the empty parts of the png don't show, still gets a shadow
-        Material material = new Material(Shader.Find("Standard"));
-        material.mainTexture = picture;
-        material.SetFloat("_Glossiness", 0f);
-        material.SetFloat("_Mode", 1f);
-        material.SetFloat("_Cutoff", 0.5f);
-        material.SetOverrideTag("RenderType", "TransparentCutout");
-        material.EnableKeyword("_ALPHATEST_ON");
-        material.renderQueue = 2450;
-
-        Transform quad = Part(PrimitiveType.Quad, parent, new Vector3(0f, height, 0f), Vector3.one * size, material).transform;
-        quad.localRotation = Quaternion.Euler(90f, 0f, 0f); // lie it flat facing up
-        return quad;
-    }
-
-    GameObject Part(PrimitiveType type, Transform parent, Vector3 spot, Vector3 size, Material material)
-    {
-        GameObject part = GameObject.CreatePrimitive(type);
-        DestroyImmediate(part.GetComponent<Collider>()); // only the big sphere collider should count
-        part.transform.SetParent(parent, false);
-        part.transform.localPosition = spot;
-        part.transform.localScale = size;
-        part.GetComponent<Renderer>().material = material;
-        return part;
+        FlatPicture.Make(armSprite, arm, 0.47f, spriteSize);
     }
 }
