@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // the guy in the tube. WASD = one swim stroke that way (screen directions), mouse = where he's looking
+// in the rooms at either end WASD just wades him around slow instead
 // the river carries him the rest of the time
 // needs a rigidbody + sphere collider on the same object (scene builder adds them)
 public class FloatGuy : MonoBehaviour
@@ -12,6 +13,13 @@ public class FloatGuy : MonoBehaviour
     public float strokeLength = 0.4f;     // seconds the stroke lasts
     public float cooldown = 0f;           // wait between strokes
     public float upstreamStroke = 0.6f;   // strokes against the current only kinda work
+
+    // stamina. every stroke costs one, it comes back once you stop for a sec
+    // run out and he's tired, no strokes till it's all the way back
+    public int maxStamina = 5;
+    public float refillDelay = 0.6f;      // wait after a stroke before it starts coming back
+    public float refillTime = 0.5f;       // seconds per stroke coming back
+    public float wadeSpeed = 3f;          // plain slow walking in the rooms
 
     public Texture2D sprite;         // him from above, facing the top of the image
     public float spriteSize = 2.8f;
@@ -29,6 +37,13 @@ public class FloatGuy : MonoBehaviour
     private Vector3 strokePush;
     private float strokeTimer;   // counts down while the stroke is happening
     private float cooldownTimer;
+    private float stamina;
+    private float sinceStroke;   // time since the last stroke
+    private bool tired;          // ran out, waiting for a full refill
+    private Vector3 wadeDirection;
+    private Vector3 wade;        // current wading speed, eases toward wadeDirection
+    private Texture2D bubble;
+    private float bubblesShown;  // 1 = showing, fades to 0 once stamina's full
 
     void Awake()
     {
@@ -45,6 +60,7 @@ public class FloatGuy : MonoBehaviour
         bumper.bounceCombine = PhysicsMaterialCombine.Maximum;
         GetComponent<SphereCollider>().material = bumper;
 
+        stamina = maxStamina;
         BuildGuy();
     }
 
@@ -55,15 +71,19 @@ public class FloatGuy : MonoBehaviour
         transform.position = body.position;
         body.linearVelocity = Vector3.zero;
         strokeTimer = 0f;
+        wade = Vector3.zero;
+        stamina = maxStamina;
+        tired = false;
     }
 
     void FixedUpdate()
     {
-        // speed is always just the current + whatever's left of the stroke
+        // speed is always just the current + whatever's left of the stroke (+ wading in the rooms)
         // nothing carries over so strokes can't stack up
         Vector3 drift = river.FlowAt(transform.position) * driftSpeed;
         float strokeLeft = Mathf.Clamp01(strokeTimer / strokeLength);
-        body.linearVelocity = drift + strokePush * strokeLeft;
+        wade = Vector3.MoveTowards(wade, wadeDirection * wadeSpeed, wadeSpeed * 3f * Time.fixedDeltaTime); // eases in and out, water's heavy
+        body.linearVelocity = drift + strokePush * strokeLeft + wade;
     }
 
     void Update()
@@ -82,7 +102,17 @@ public class FloatGuy : MonoBehaviour
 
         strokeTimer -= Time.deltaTime;
         cooldownTimer -= Time.deltaTime;
-        if (direction != Vector3.zero && cooldownTimer <= 0f) Stroke(direction.normalized);
+
+        // both rooms = just wading around slow, no strokes. strokes are for the river
+        bool wading = river.InRoom(transform.position, out Vector3 middle);
+        wadeDirection = wading ? direction.normalized : Vector3.zero;
+        if (!wading && direction != Vector3.zero && cooldownTimer <= 0f && !tired && stamina >= 1f) Stroke(direction.normalized);
+
+        // stamina comes back once he's stopped stroking for a bit
+        sinceStroke += Time.deltaTime;
+        if (sinceStroke > refillDelay) stamina = Mathf.Min(stamina + Time.deltaTime / refillTime, maxStamina);
+        if (stamina >= maxStamina) tired = false;
+        bubblesShown = stamina < maxStamina ? 1f : Mathf.Max(bubblesShown - Time.deltaTime, 0f);
 
         Aim();
         Animate();
@@ -93,6 +123,10 @@ public class FloatGuy : MonoBehaviour
         strokeTimer = strokeLength;
         cooldownTimer = strokeLength + cooldown;
         strokePush = direction * strokePower;
+
+        stamina -= 1f;
+        sinceStroke = 0f;
+        if (stamina < 1f) tired = true;
 
         // weaken just the upstream part of the stroke
         Vector3 flow = river.FlowAt(transform.position);
@@ -140,6 +174,63 @@ public class FloatGuy : MonoBehaviour
     public void SwingArm()
     {
         armTimer = 0f;
+    }
+
+    // stamina = little air bubbles under him, one per stroke
+    // a used one pops, then grows back as it refills. they go grey and shake while he's tired
+    // fades away once it's full so it's only there when it matters
+    void OnGUI()
+    {
+        if (bubble == null) bubble = Circle();
+        if (bubblesShown <= 0f) return;
+
+        Vector3 screen = Camera.main.WorldToScreenPoint(transform.position);
+        if (screen.z < 0f) return;
+
+        float size = 18f;
+        float space = 6f;
+        float width = maxStamina * size + (maxStamina - 1) * space;
+        float left = screen.x - width / 2f;
+        float top = Screen.height - screen.y + 38f; // gui counts from the top, the camera from the bottom
+
+        for (int i = 0; i < maxStamina; i++)
+        {
+            float shake = tired ? Mathf.Sin(Time.time * 40f + i) * 1.5f : 0f;
+            Rect spot = new Rect(left + i * (size + space) + shake, top, size, size);
+
+            // empty ring where the bubble goes
+            GUI.color = new Color(0.05f, 0.2f, 0.3f, 0.45f * bubblesShown);
+            GUI.DrawTexture(spot, bubble);
+
+            // the bubble itself, grows from nothing as it fills back up
+            float fill = Mathf.Clamp01(stamina - i);
+            if (fill <= 0f) continue;
+            float grown = size * (0.35f + 0.65f * fill);
+            Rect inside = new Rect(spot.center.x - grown / 2f, spot.center.y - grown / 2f, grown, grown);
+            GUI.color = tired ? new Color(0.7f, 0.72f, 0.75f, bubblesShown) : new Color(0.55f, 0.92f, 1f, bubblesShown);
+            GUI.DrawTexture(inside, bubble);
+
+            // little shine on top
+            GUI.color = new Color(1f, 1f, 1f, 0.9f * bubblesShown);
+            GUI.DrawTexture(new Rect(inside.x + grown * 0.2f, inside.y + grown * 0.18f, grown * 0.3f, grown * 0.3f), bubble);
+        }
+        GUI.color = Color.white;
+    }
+
+    // soft round dot for the bubbles
+    Texture2D Circle()
+    {
+        Texture2D texture = new Texture2D(64, 64);
+        for (int y = 0; y < 64; y++)
+        {
+            for (int x = 0; x < 64; x++)
+            {
+                float distance = Vector2.Distance(new Vector2(x, y), new Vector2(31.5f, 31.5f));
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, Mathf.Clamp01(31f - distance)));
+            }
+        }
+        texture.Apply();
+        return texture;
     }
 
     // tube picture on the water, him lying on top of it. top of the image = the way he faces

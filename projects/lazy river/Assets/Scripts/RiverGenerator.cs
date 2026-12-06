@@ -41,6 +41,7 @@ public class RiverGenerator : MonoBehaviour
     private const float ShallowY = -0.4f; // room floor
     private const float DeckY = 0.5f;
     private const float GroundY = -1.3f;
+    private const float LineWidth = 8.5f; // the waiting line pad next to each room
 
     void Start()
     {
@@ -129,7 +130,9 @@ public class RiverGenerator : MonoBehaviour
         startSpot = points[0] - directions[0] * roomLength / 2f;
         endSpot = points[points.Count - 1] + directions[directions.Count - 1] * roomLength / 2f;
 
-        if (!keepGuy) MakeWaitingLine(); // no line popping up behind him on a new lap
+        // line of people next to both rooms. the boss room's line is the same one the next lap starts with
+        MakeWaitingLine(points[0], -directions[0]);
+        MakeWaitingLine(points[points.Count - 1], directions[directions.Count - 1]);
         MakeEnds();
         MakeDecor();
 
@@ -211,7 +214,22 @@ public class RiverGenerator : MonoBehaviour
         {
             if (Vector3.Distance(points[i], room) < reach) return true;
         }
+
+        // and away from the waiting line pads next to both rooms
+        Vector3 startPad = LinePad(points[0], -directions[0]);
+        Vector3 endPad = LinePad(points[points.Count - 1], directions[directions.Count - 1]);
+        foreach (Vector3 p in points)
+        {
+            if (Vector3.Distance(p, startPad) < 13f + gap / 2f || Vector3.Distance(p, endPad) < 13f + gap / 2f) return true;
+        }
         return false;
+    }
+
+    // middle of the waiting line pad that sits along a room's side
+    Vector3 LinePad(Vector3 mouth, Vector3 outward)
+    {
+        Vector3 side = new Vector3(outward.z, 0f, -outward.x);
+        return mouth + side * (roomWidth / 2f + wallThickness + deckWidth + LineWidth / 2f) + outward * roomLength / 2f;
     }
 
     // point i pushed sideways. minus = left bank, plus = right bank
@@ -332,26 +350,47 @@ public class RiverGenerator : MonoBehaviour
         return Block(PrimitiveType.Cube, spot, new Vector3(width, top - bottom, length), material, room);
     }
 
-    // pad with a zigzag rope line where you wait to get back in. sits behind the first room
-    void MakeWaitingLine()
+    // pad with a zigzag rope line full of people waiting to get in. runs along one side of a room
+    // mouth = where the river meets the room, outward = away from the river
+    // always the same side for the same room, so the boss room's line is still there when it becomes the next start
+    void MakeWaitingLine(Vector3 mouth, Vector3 outward)
     {
-        Vector3 forward = directions[0];
-        Vector3 right = new Vector3(forward.z, 0f, -forward.x);
-        float width = 2f * (halfWidth + wallThickness * 2f + deckWidth);
-        Vector3 back = points[0] - forward * (roomLength + wallThickness + deckWidth);
+        Vector3 side = new Vector3(outward.z, 0f, -outward.x);
+        float edge = roomWidth / 2f + wallThickness + deckWidth; // outside edge of the sand
+        float length = roomLength + wallThickness;
+        Vector3 Spot(float outFromSand, float along) => mouth + side * (edge + outFromSand) + outward * along + Vector3.up * DeckY;
 
-        GameObject pad = Block(PrimitiveType.Cube, back - forward * 9f + Vector3.up * (GroundY + DeckY) / 2f,
-            new Vector3(width, DeckY - GroundY, 18f), deck);
-        pad.transform.rotation = Quaternion.LookRotation(forward);
+        GameObject pad = Block(PrimitiveType.Cube, Spot(LineWidth / 2f, length / 2f) + Vector3.up * (GroundY - DeckY) / 2f,
+            new Vector3(LineWidth, DeckY - GroundY, length), deck);
+        pad.transform.rotation = Quaternion.LookRotation(outward);
 
-        for (int row = 0; row < 4; row++)
+        // two ropes running the length of the room, gaps at opposite ends so the line snakes back and forth
+        for (int row = 0; row < 2; row++)
         {
-            float from = row % 2 == 0 ? -6f : -3f;
-            Vector3 a = back + right * from - forward * (2f + row * 3.5f) + Vector3.up * DeckY;
-            Vector3 b = a + right * 9f;
+            float from = row == 0 ? 0.5f : 4.5f;
+            Vector3 a = Spot(2.8f * (row + 1), from);
+            Vector3 b = Spot(2.8f * (row + 1), from + length - 5f);
             Block(PrimitiveType.Cylinder, a + Vector3.up * 0.5f, new Vector3(0.15f, 0.5f, 0.15f), brass);
             Block(PrimitiveType.Cylinder, b + Vector3.up * 0.5f, new Vector3(0.15f, 0.5f, 0.15f), brass);
-            Block(PrimitiveType.Cube, (a + b) / 2f + Vector3.up * 0.9f, new Vector3(9f, 0.08f, 0.08f), rope).transform.rotation = Quaternion.LookRotation(forward);
+            Block(PrimitiveType.Cube, (a + b) / 2f + Vector3.up * 0.9f, new Vector3(0.08f, 0.08f, length - 5f), rope).transform.rotation = Quaternion.LookRotation(outward);
+        }
+
+        // people standing in the 3 lanes. same people every time for the same spot
+        FloaterSpawner spawner = GetComponent<FloaterSpawner>();
+        if (spawner == null) return; // no pictures to use
+        Vector3 seedSpot = Spot(0f, 0f);
+        System.Random pick = new System.Random(Mathf.RoundToInt(seedSpot.x * 31f + seedSpot.z * 17f));
+        for (int lane = 0; lane < 3; lane++)
+        {
+            for (float along = 1.5f; along < length - 1f; along += 2.4f)
+            {
+                if (pick.NextDouble() < 0.25f) continue; // a few gaps so it's not perfect
+                int type = pick.Next(spawner.sprites.Length);
+                Transform person = new GameObject("Person In Line").transform;
+                person.SetParent(built);
+                person.position = Spot(1.4f + lane * 2.8f, along + (float)pick.NextDouble() * 0.5f); // lanes between the ropes
+                FlatPicture.Make(spawner.sprites[type], person, 0.05f, spawner.sizes[type] * 0.7f).gameObject.AddComponent<FaceCamera>();
+            }
         }
     }
 
