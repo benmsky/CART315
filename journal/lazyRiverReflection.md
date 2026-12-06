@@ -1,4 +1,4 @@
-Starting a lazy river game. The idea is a bald divorced guy with a beer belly in an inner tube, just floating around. The river makes itself every time you press play, using random numbers so it bends left and right without ever crossing itself. It's nice not knowing what the next one will look like.
+﻿Starting a lazy river game. The idea is a bald divorced guy with a beer belly in an inner tube, just floating around. The river makes itself every time you press play, using random numbers so it bends left and right without ever crossing itself. It's nice not knowing what the next one will look like.
 
 Got the guy in the water. He doesn't swim so much as paddle, one stroke at a time, and the current carries him the rest of the way. Going upstream barely works, which feels right for him. I also gave him a splash so he can push water at people.
 
@@ -15,3 +15,15 @@ Beating him gives you a new river and sends you back up the way you came, so it 
 Had a scare where the guy ended up alone on the grass with no river. Turns out the boss could push him right through the wall. Now he stops when he touches you.
 
 The fight is still too hard. I keep losing all my hearts just standing there. Next I want to make it fairer and replace the placeholder drawings with real art.
+
+Added a line of people waiting outside the rooms, roped off like at a real waterpark. I put it behind the room first, but the camera never looked that way, so nobody would ever see it. Moved it to the side of the room and now it's right there when you start.
+
+Gave the guy a limit on his strokes so you can't just spam your way down the river. The first version was a bar under the hearts and it looked like a second health bar. Changed it to little bubbles under him. One pops every stroke and they grow back. When he's tired they go grey and shake.
+
+The stroke limit made the boss fight even harder. In the river the current helps you, but in the boss room you're stuck with just your strokes, and running out of bubbles there was rough. I tried making them refill faster in the room, but that just meant you never ran out, so what was the point. In the end I made both rooms slow wading instead, no strokes at all. It makes sense too, you're standing in shallow water, not swimming. The boss is slow, so wading is enough to stay away from him.
+
+Made a title screen. The first one looked like every other title screen, glowing letters on a dark box. I changed it to a pool rules sign, red and navy like the lifeguards and the 3 FT markings. The rules double as the controls. Then the words changed colour when you hovered over them, which was a small thing but it bugged me until it was fixed.
+
+Last, some of the people in the river fight back now. Some throw beach balls and some whip pool noodles at you. They wind up first so you have a chance to move.
+
+A lot of this was trying something, seeing it not feel right, and trying again. I'm okay with that. Most of the good parts came from the second try.
