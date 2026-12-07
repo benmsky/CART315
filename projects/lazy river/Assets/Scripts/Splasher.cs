@@ -36,6 +36,7 @@ public class Splasher : MonoBehaviour
 
     void Splash()
     {
+        Sounds.Play("splash", 0.8f);
         GameObject wave = new GameObject("Splash");
         wave.transform.position = transform.position + guy.aimDirection * 1.2f + Vector3.up * 0.3f;
         wave.transform.rotation = Quaternion.LookRotation(guy.aimDirection);

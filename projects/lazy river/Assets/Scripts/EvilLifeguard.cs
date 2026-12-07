@@ -68,7 +68,9 @@ public class EvilLifeguard : MonoBehaviour
         hurtTimer -= Time.deltaTime;
         look.material.color = hurtTimer > 0f ? new Color(1f, 0.4f, 0.4f) : Color.white;
 
+        Sounds.BossFight(GuyInRoom()); // boss music while you're in here
         if (!GuyInRoom()) return; // waits for you to show up
+        if (talkTimer == 0f) Sounds.Play("whistle", 0.8f, 0f); // blows the whistle the second you show up
         talkTimer += Time.deltaTime;
         if (Talking()) return;
 
@@ -132,6 +134,8 @@ public class EvilLifeguard : MonoBehaviour
         stunned = new GameObject("Stunned Lifeguard");
         stunned.transform.position = transform.position;
         stunned.AddComponent<Stunned>().Build(sprite, size);
+        Sounds.Play("stunned", 1f, 0f);
+        Stats.Lap();
         river.NextLap();
     }
 

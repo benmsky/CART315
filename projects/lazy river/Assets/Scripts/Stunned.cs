@@ -10,7 +10,9 @@ public class Stunned : MonoBehaviour
     public void Build(Texture2D sprite, float size)
     {
         picture = FlatPicture.Make(sprite, transform, 0.3f, size);
-        picture.GetComponent<Renderer>().material.color = new Color(0.8f, 0.8f, 0.85f); // a bit washed out
+        Renderer look = picture.GetComponent<Renderer>();
+        look.material.color = new Color(0.8f, 0.8f, 0.85f); // a bit washed out
+        look.receiveShadows = false; // the stars' shadows were sliding all over him and looked like glitching
         picture.gameObject.AddComponent<FaceCamera>();
 
         // little yellow stars going around his head. made in the picture's space so they stay over his head on screen
@@ -23,7 +25,9 @@ public class Stunned : MonoBehaviour
         {
             GameObject star = GameObject.CreatePrimitive(PrimitiveType.Sphere);
             DestroyImmediate(star.GetComponent<Collider>());
-            star.GetComponent<Renderer>().material = yellow;
+            Renderer starLook = star.GetComponent<Renderer>();
+            starLook.material = yellow;
+            starLook.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             star.transform.SetParent(stars, false);
             star.transform.localPosition = Quaternion.Euler(0f, 0f, i * 120f) * Vector3.up * 0.13f;
             star.transform.localScale = Vector3.one * 0.07f;
@@ -35,6 +39,6 @@ public class Stunned : MonoBehaviour
         stars.Rotate(0f, 0f, 200f * Time.deltaTime);
 
         // sways a little like he's about to tip over
-        picture.localPosition = new Vector3(Mathf.Sin(Time.time * 2f) * 0.15f, 0.3f, 0f);
+        picture.localPosition = new Vector3(Mathf.Sin(Time.time * 1.2f) * 0.1f, 0.3f, 0f);
     }
 }

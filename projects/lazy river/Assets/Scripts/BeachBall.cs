@@ -46,6 +46,7 @@ public class BeachBall : MonoBehaviour
     {
         GuyHealth guy = other.GetComponent<GuyHealth>();
         if (guy == null) return;
+        Sounds.Play("beach_ball");
         guy.Hurt(transform.position);
         Destroy(gameObject);
     }

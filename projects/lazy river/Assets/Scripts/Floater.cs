@@ -33,7 +33,6 @@ public class Floater : MonoBehaviour
     private Vector3 whipAim;        // locked in when the windup starts so you can dodge it
     private float swingTimer = -1f; // -1 = not swinging
     private bool hitThisSwing;
-
     // the spawner calls this right after making it
     public void Build(Texture2D sprite, float size)
     {
@@ -90,6 +89,7 @@ public class Floater : MonoBehaviour
         if (flying == Vector3.zero)
         {
             picture.Rotate(0f, 0f, spinSpeed * Time.deltaTime);
+
             if (mood == Mood.Thrower) ThrowerUpdate();
             if (mood == Mood.Whipper) WhipperUpdate();
             return;
@@ -126,6 +126,7 @@ public class Floater : MonoBehaviour
                 GameObject ball = new GameObject("Beach Ball");
                 ball.transform.position = transform.position + toGuy.normalized * 1.5f;
                 ball.AddComponent<BeachBall>().Launch(toGuy.normalized * ballSpeed);
+                Sounds.Play("beach_ball", 0.5f);
             }
             return;
         }
@@ -204,6 +205,7 @@ public class Floater : MonoBehaviour
         Vector3 away = transform.position - guy.position;
         away.y = 0f;
         flying = away.normalized * 9f + Vector3.up * 12f;
+        Stats.KnockedOut();
 
         // stop counting as something you can bump into
         Destroy(body);

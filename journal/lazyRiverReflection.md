@@ -26,4 +26,12 @@ Made a title screen. The first one looked like every other title screen, glowing
 
 Last, some of the people in the river fight back now. Some throw beach balls and some whip pool noodles at you. They wind up first so you have a chance to move.
 
+Added sound. A pool ambience that plays the whole time, a splash when you splash, and a little paddle sound for every stroke. The evil lifeguard blows a whistle the second you walk into his room, and his own music fades in for the fight. It's a small thing but it made the place feel a lot more alive.
+
+Put a little sign in the corner that counts your laps and how many people you've knocked out. It also has a wait time for the line, and it only ever goes up. A bit every few seconds, and a lot every time you take another lap. The line itself never changes, it's just the number getting worse. I like that it quietly blames you.
+
+The stunned lifeguard looked like he was glitching. Turns out the stars spinning over his head were casting shadows that slid across him. Turned the shadows off and he's just dizzy now, like he should be.
+
 A lot of this was trying something, seeing it not feel right, and trying again. I'm okay with that. Most of the good parts came from the second try.
+
+One thing I couldn't figure out on my own was the rotating camera. At one point it stopped working and I couldn't get it back, so I used AI to help me debug it.

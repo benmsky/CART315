@@ -124,6 +124,8 @@ public class FloatGuy : MonoBehaviour
         cooldownTimer = strokeLength + cooldown;
         strokePush = direction * strokePower;
 
+        // own stroke sound if there is one, otherwise a small quick version of the splash
+        if (!Sounds.Play("stroke", 0.6f)) Sounds.Play("splash", 0.35f, 0.1f, 1.35f);
         stamina -= 1f;
         sinceStroke = 0f;
         if (stamina < 1f) tired = true;
